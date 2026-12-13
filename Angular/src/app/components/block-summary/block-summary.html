@@ -1,0 +1,27 @@
+<section class="summary card">
+  <div class="summary-head">
+    <div class="summary-id">
+      <p class="eyebrow">ID посетителя</p>
+      <p class="hash visitor-id">{{ visitorId || '—' }}</p>
+    </div>
+
+    <main-button title="Скопировать" [action]="copyVisitorId" [disabled]="!visitorId" />
+  </div>
+
+  <dl class="summary-meta">
+    <div>
+      <dt>Время скана</dt>
+      <dd>{{ scannedAt | date }}</dd>
+    </div>
+    <div>
+      <dt>Статус</dt>
+      <dd [class.success-text]="saved" [class.muted]="!saved">
+        {{ saved ? 'Сохранён' : 'Не сохранён' }}
+      </dd>
+    </div>
+  </dl>
+
+  @if (copyMessage) {
+    <p class="copy-message">{{ copyMessage }}</p>
+  }
+</section>

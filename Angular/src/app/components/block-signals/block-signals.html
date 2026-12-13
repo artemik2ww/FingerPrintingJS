@@ -1,0 +1,26 @@
+<section class="signals card">
+  <h2 class="signals-title">Сигналы браузера</h2>
+
+  @if (signals) {
+    <div class="signal-groups">
+      @for (group of getGroups(); track group.title) {
+        <section class="signal-group">
+          <h3>{{ group.title }}</h3>
+
+          <dl>
+            @for (row of group.rows; track row.label) {
+              <div class="signal-row">
+                <dt>{{ row.label }}</dt>
+                <dd [class.unavailable]="row.value === 'недоступно'">
+                  {{ row.value }}
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+    </div>
+  } @else {
+    <p class="muted">Сигналы ещё не собраны.</p>
+  }
+</section>

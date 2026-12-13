@@ -1,0 +1,21 @@
+<header class="app-header">
+  <a class="brand" routerLink="/scan" aria-label="На главную">
+    <img
+      class="brand-logo"
+      src="img/logo.png"
+      width="44"
+      height="44"
+      alt="Логотип Фингер принт JS"
+    />
+    <span>Фингер принт JS</span>
+  </a>
+
+  <nav class="app-nav" aria-label="Основная навигация">
+    <a routerLink="/scan" routerLinkActive="active">Скан</a>
+    <a routerLink="/admin" routerLinkActive="active">Админка</a>
+  </nav>
+</header>
+
+<main class="app-main">
+  <router-outlet />
+</main>

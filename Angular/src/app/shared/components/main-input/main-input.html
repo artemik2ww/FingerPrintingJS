@@ -1,0 +1,8 @@
+<label class="field">
+  <span class="field__label">{{ title }}</span>
+  <input [type]="type_input" [placeholder]="placeholder" [formControl]="control" />
+</label>
+
+@if (control.invalid && (control.touched || control.dirty) && alert) {
+  <span class="input-alert">{{ alert }}</span>
+}

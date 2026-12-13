@@ -1,0 +1,33 @@
+.scan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.scan-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.scan-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.scan-actions p {
+  margin: 0;
+}
+
+.hint {
+  font-size: 14px;
+}
+
+@media (max-width: 980px) {
+  .scan-grid {
+    grid-template-columns: 1fr;
+  }
+}

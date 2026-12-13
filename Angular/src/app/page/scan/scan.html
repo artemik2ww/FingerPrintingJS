@@ -1,0 +1,38 @@
+<section class="page scan-page">
+  <header class="page-header">
+    <h1 class="page-title">Цифровой отпечаток</h1>
+    <p class="page-subtitle">Соберите сигналы браузера и сохраните снимок в локальную базу.</p>
+  </header>
+
+  <div class="scan-grid">
+    <div class="scan-left">
+      <app-block-summary [visitorId]="visitorId()" [scannedAt]="scannedAt()" [saved]="saved()" />
+
+      <div class="card scan-actions">
+        <main-button
+          [title]="getButtonTitle()"
+          [disabled]="isScanning() || isSaving()"
+          [action]="save"
+        />
+
+        @if (isScanning()) {
+          <p class="muted">Сканируем браузер…</p>
+        }
+
+        @if (message()) {
+          <p class="success-text">{{ message() }}</p>
+        }
+
+        @if (error()) {
+          <p class="error-text">{{ error() }}</p>
+        }
+
+        <p class="hint muted">
+          При открытии страницы скан не сохраняется. Каждое нажатие кнопки добавляет один визит.
+        </p>
+      </div>
+    </div>
+
+    <app-block-signals [signals]="signals()" />
+  </div>
+</section>

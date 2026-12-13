@@ -1,0 +1,38 @@
+.field {
+  display: block;
+  width: 100%;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+select:focus {
+  border-color: var(--success);
+  box-shadow: 0 0 0 3px rgba(50, 150, 106, 0.12);
+}
+
+.input-alert {
+  display: block;
+  margin-top: 5px;
+  color: #dd482e;
+  font-size: 12px;
+}

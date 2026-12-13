@@ -1,59 +1,172 @@
-# FingerPrinting
+# Фингер принт JS
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.2.
+Учебное веб-приложение для сбора цифрового отпечатка браузера и просмотра сохранённых отпечатков в локальной админке.
 
-## Development server
+Проект состоит из двух приложений:
 
-To start a local development server, run:
+- `Angular/` — интерфейс на Angular 22;
+- `backend/` — API на NestJS 12;
+- данные хранятся в локальном JSON-файле `backend/data/db.json`.
 
-```bash
-ng serve
-```
+Подробные требования — в [SPEC.md](./SPEC.md), порядок работ — в [PLAN.md](./PLAN.md), текущий статус — в [PROGRESS.md](./PROGRESS.md).
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Что умеет приложение
 
-## Code scaffolding
+- Собирает сигналы браузера: User-Agent, языки, часовой пояс, экран, платформу, железо, cookies, localStorage, Canvas и WebGL.
+- Считает `visitorId` как SHA-256 от доступных сигналов.
+- Сохраняет снимок по кнопке; при повторном визите увеличивает счётчик.
+- Показывает список отпечатков в админке.
+- Ищет по `visitorId` и `userAgent`, фильтрует по ОС, сортирует по дате и числу визитов.
+- Показывает детали, копирует `visitorId`, удаляет запись.
+- Имеет простой локальный пароль для входа в админку.
+- Показывает страницу 404 для неизвестных маршрутов.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Требования
 
-```bash
-ng generate component component-name
-```
+- Node.js 22 или новее (локально проверено на 26.13).
+- npm 11.20 или новее.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Установка
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Из корня проекта:
 
 ```bash
-ng test
+npm install
+npm --prefix Angular install
+npm --prefix backend install
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+## Запуск
 
 ```bash
-ng e2e
+npm run dev
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Поднимаются оба приложения:
 
-## Additional Resources
+- интерфейс — http://localhost:4200
+- backend — http://localhost:3000
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Отдельно:
+
+```bash
+npm run dev:angular
+npm run dev:backend
+```
+
+## Основные команды
+
+| Команда          | Что делает                               |
+| ---------------- | ---------------------------------------- |
+| `npm run dev`    | Angular + backend одновременно           |
+| `npm run build`  | production-сборка обоих приложений       |
+| `npm test`       | тесты Angular и backend                  |
+| `npm run format` | форматирование Prettier в обоих проектах |
+
+Проверка форматирования:
+
+```bash
+npm --prefix Angular run format:check
+npm --prefix backend run format:check
+npm --prefix backend run lint
+```
+
+## Страницы
+
+| URL          | Назначение                         |
+| ------------ | ---------------------------------- |
+| `/`          | перенаправляет на `/scan`          |
+| `/scan`      | сбор отпечатка и сохранение        |
+| `/admin`     | вход по паролю и список отпечатков |
+| любой другой | страница 404                       |
+
+При открытии `/scan` скан только показывается, но не сохраняется. Сохранение происходит по кнопке «Сканировать и сохранить». Каждое нажатие добавляет один визит.
+
+## Админка
+
+Пароль по умолчанию — `admin`. Он задаётся в:
+
+- `Angular/src/environments/environment.ts`
+- `Angular/src/environments/environment.development.ts`
+
+После входа флаг хранится в `sessionStorage` под ключом `adminAccess`. Это локальный режим: пароль находится в клиентском коде и не является настоящей защитой.
+
+## API
+
+Базовый URL: `http://localhost:3000`.
+
+| Метод    | Путь          | Описание                           |
+| -------- | ------------- | ---------------------------------- |
+| `GET`    | `/`           | health-check, `{ "status": "ok" }` |
+| `GET`    | `/users`      | все записи                         |
+| `GET`    | `/users/:id`  | запись по `id` или `visitorId`     |
+| `POST`   | `/users/scan` | создать запись или добавить визит  |
+| `DELETE` | `/users/:id`  | удалить запись по `id`             |
+
+Пример сохранения:
+
+```bash
+curl -X POST http://localhost:3000/users/scan \
+  -H "Content-Type: application/json" \
+  -d "{\"visitorId\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"signals\":{\"userAgent\":\"Test Browser\",\"language\":\"ru-RU\",\"languages\":[\"ru-RU\"],\"timezone\":\"Europe/Moscow\",\"screenWidth\":1920,\"screenHeight\":1080,\"devicePixelRatio\":1,\"platform\":\"Win32\",\"hardwareConcurrency\":8,\"deviceMemory\":8,\"cookiesEnabled\":true,\"localStorageEnabled\":true,\"canvasHash\":\"deadbeef\",\"webglVendor\":\"Test\",\"webglRenderer\":\"Test\",\"webglVersion\":\"WebGL 1.0\"}}"
+```
+
+Ответ:
+
+```json
+{
+  "created": true,
+  "user": {
+    "id": "uuid",
+    "visitorId": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "createdAt": "2026-12-13T19:00:00.000Z",
+    "lastSeenAt": "2026-12-13T19:00:00.000Z",
+    "visits": 1,
+    "signals": {}
+  }
+}
+```
+
+Повторный запрос с тем же `visitorId` вернёт `created: false` и увеличит `visits`.
+
+## Данные
+
+Файл `backend/data/db.json` создаётся автоматически. Если файла нет, он наполняется пятью тестовыми записями из `backend/src/users/dto/mock.ts`.
+
+Сброс данных:
+
+1. Остановить backend.
+2. Удалить `backend/data/db.json`.
+3. Запустить backend снова — файл создастся заново с mock-записями.
+
+Повреждённый JSON не перезаписывается молча: API вернёт ошибку, а админка покажет состояние ошибки.
+
+## Тесты
+
+```bash
+npm test
+```
+
+- Angular: 2 файла, 9 тестов — канонический payload, SHA-256, определение ОС и браузера, формат даты.
+- Backend: 3 файла, 12 тестов — база, сервис, контроллер через supertest.
+
+## Ограничения
+
+- Приложение локальное: без внешней БД, авторизации на сервере и аналитики.
+- `visitorId` вероятностный: Canvas/WebGL и настройки приватности могут менять отпечаток.
+- Недоступные сигналы показываются как «недоступно» и не входят в хеш.
+- Пароль админки — только защита от случайного входа.
+- Пагинации и экспорта нет; список рассчитан на небольшой объём данных.
+- Поддерживаются современные Chrome, Edge, Firefox и Safari.
+
+## Проверка вручную
+
+1. Открыть `/scan` — появились сигналы и 64-символьный `visitorId`.
+2. Нажать «Сканировать и сохранить» — появилось сообщение об успехе.
+3. Открыть `/admin` — ввести `admin`.
+4. Найти запись, отфильтровать по ОС, изменить сортировку.
+5. Раскрыть детали, скопировать `visitorId`.
+6. Нажать кнопку сохранения ещё раз — число визитов увеличилось.
+7. Удалить запись с подтверждением.
+8. Открыть неизвестный URL — появилась страница 404.
+9. Проверить 360, 768 и 1280 px без горизонтальной прокрутки.

@@ -1,0 +1,134 @@
+<section class="users card">
+  <div class="users-header">
+    <div>
+      <h2 class="users-title">Отпечатки</h2>
+      <p class="muted">Всего записей: {{ users().length }}</p>
+    </div>
+
+    <main-button title="Обновить" [action]="loadUsers" [disabled]="isLoading()" />
+  </div>
+
+  <div class="filters">
+    <main-input title="Поиск" placeholder="visitorId или User-Agent" [control]="searchControl" />
+
+    <app-select title="ОС" [options]="osOptions" [control]="osControl" />
+
+    <app-select title="Сортировка" [options]="sortOptions" [control]="sortControl" />
+  </div>
+
+  @if (copyMessage()) {
+    <p class="notice success-text">{{ copyMessage() }}</p>
+  }
+
+  @if (deleteError()) {
+    <p class="notice error-text">{{ deleteError() }}</p>
+  }
+
+  @if (isLoading()) {
+    <div class="loading">
+      <span class="spinner"></span>
+      Загрузка…
+    </div>
+  } @else if (error()) {
+    <div class="state">
+      <p class="error-text">{{ error() }}</p>
+      <main-button title="Повторить" [action]="loadUsers" />
+    </div>
+  } @else if (getFilteredUsers().length === 0) {
+    <p class="state muted">
+      {{ users().length ? 'Ничего не найдено.' : 'Записей пока нет.' }}
+    </p>
+  } @else {
+    <div class="users-head" aria-hidden="true">
+      <span>ID</span>
+      <span>Браузер / ОС</span>
+      <span>Экран</span>
+      <span>Часовой пояс</span>
+      <span>Последний визит</span>
+      <span>Визитов</span>
+      <span>Действия</span>
+    </div>
+
+    <div class="users-list">
+      @for (user of getFilteredUsers(); track user.id) {
+        <article class="user-card">
+          <div class="user-main">
+            <div class="user-cell user-id">
+              <span class="cell-label">ID</span>
+              <span class="hash">{{ shortId(user.visitorId) }}</span>
+              <main-button title="Копировать" [action]="() => copyVisitorId(user.visitorId)" />
+            </div>
+
+            <div class="user-cell">
+              <span class="cell-label">Браузер / ОС</span>
+              <span>{{ getBrowser(user) }} / {{ getOS(user) }}</span>
+            </div>
+
+            <div class="user-cell">
+              <span class="cell-label">Экран</span>
+              <span>{{ getScreen(user) }}</span>
+            </div>
+
+            <div class="user-cell">
+              <span class="cell-label">Часовой пояс</span>
+              <span>{{ getTimezone(user) }}</span>
+            </div>
+
+            <div class="user-cell">
+              <span class="cell-label">Последний визит</span>
+              <span>{{ user.lastSeenAt | date }}</span>
+            </div>
+
+            <div class="user-cell">
+              <span class="cell-label">Визитов</span>
+              <span class="visits">{{ user.visits }}</span>
+            </div>
+
+            <div class="user-actions">
+              <main-button title="Детали" [action]="() => toggleDetails(user.id)" />
+              <main-button
+                title="Удалить"
+                [type_css]="true"
+                [disabled]="deletingId() === user.id"
+                [action]="() => deleteUser(user)"
+              />
+            </div>
+          </div>
+
+          @if (expandedId() === user.id) {
+            <div class="user-details">
+              <dl class="details-grid">
+                <div>
+                  <dt>ID</dt>
+                  <dd class="hash">{{ user.id }}</dd>
+                </div>
+                <div>
+                  <dt>Первый визит</dt>
+                  <dd>{{ user.createdAt | date }}</dd>
+                </div>
+                <div>
+                  <dt>Последний визит</dt>
+                  <dd>{{ user.lastSeenAt | date }}</dd>
+                </div>
+                <div>
+                  <dt>Визитов</dt>
+                  <dd>{{ user.visits }}</dd>
+                </div>
+                <div>
+                  <dt>Часовой пояс</dt>
+                  <dd>{{ getTimezone(user) }}</dd>
+                </div>
+                <div>
+                  <dt>Экран</dt>
+                  <dd>{{ getScreen(user) }}</dd>
+                </div>
+              </dl>
+
+              <app-block-signals [signals]="user.signals" />
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

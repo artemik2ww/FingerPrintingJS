@@ -1,0 +1,12 @@
+<label class="field">
+  <span class="field__label">{{ title }}</span>
+  <select [formControl]="control">
+    @for (option of options; track option.value) {
+      <option [value]="option.value">{{ option.name }}</option>
+    }
+  </select>
+</label>
+
+@if (control.invalid && (control.touched || control.dirty) && alert) {
+  <span class="input-alert">{{ alert }}</span>
+}
