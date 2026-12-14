@@ -1,4 +1,5 @@
 import type { DatabaseModel, UserRecord } from '../../shared/database/models';
+import { mockAccounts } from '../../auth/dto/mock';
 
 const users: UserRecord[] = [
   {
@@ -132,4 +133,4 @@ const users: UserRecord[] = [
   },
 ];
 
-export const mockDatabase: DatabaseModel = { users };
+export const mockDatabase: DatabaseModel = { users, accounts: mockAccounts };

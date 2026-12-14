@@ -1,5 +1,14 @@
 export interface DatabaseModel {
   users: UserRecord[];
+  accounts: AccountRecord[];
+}
+
+export interface AccountRecord {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  createdAt: string;
 }
 
 export interface UserRecord {

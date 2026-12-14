@@ -3,7 +3,15 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { DeleteResponse, ScanRequest, ScanResponse, UserRecord } from '../interfaces/interfaces';
+import {
+  AuthResponse,
+  DeleteResponse,
+  LoginRequest,
+  RegisterRequest,
+  ScanRequest,
+  ScanResponse,
+  UserRecord,
+} from '../interfaces/interfaces';
 
 @Service()
 export class HTTPService {
@@ -24,5 +32,13 @@ export class HTTPService {
 
   deleteUser(id: string): Observable<DeleteResponse> {
     return this.http.delete<DeleteResponse>(`${this.apiUrl}/users/${id}`);
+  }
+
+  register(request: RegisterRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/register`, request);
+  }
+
+  login(request: LoginRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/auth/login`, request);
   }
 }

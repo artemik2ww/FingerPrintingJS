@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { access, mkdir, readFile, rename, writeFile } from 'fs/promises';
 import { dirname, join } from 'path';
+import { mockAccounts } from '../../auth/dto/mock';
 import { mockDatabase } from '../../users/dto/mock';
-import type { DatabaseModel } from './models';
+import type { AccountRecord, DatabaseModel } from './models';
 
 @Injectable()
 export class DatabaseService {
@@ -21,12 +22,14 @@ export class DatabaseService {
 
     try {
       const data: unknown = JSON.parse(content);
+      const normalized = this.normalizeDatabase(data);
 
-      if (!this.isDatabaseModel(data)) {
-        throw new Error('В файле нет массива users');
+      // Дополняем старый db.json без accounts, но не трогаем повреждённый файл.
+      if (this.shouldMigrate(data)) {
+        await this.saveDatabase(normalized);
       }
 
-      return data;
+      return normalized;
     } catch (error) {
       throw new Error(`Не удалось прочитать ${this.filePath}: ${this.getErrorMessage(error)}`);
     }
@@ -42,7 +45,7 @@ export class DatabaseService {
       await rename(temporaryPath, this.filePath);
     });
 
-    // Следующая запись ждёт завершения текущей, даже если текущая упала.
+    // Сохраняем цепочку даже после падения текущей, чтобы следующий шаг не потерял запись.
     this.writeQueue = task.catch(() => undefined);
 
     return task;
@@ -87,13 +90,38 @@ export class DatabaseService {
     }
   }
 
-  private isDatabaseModel(value: unknown): value is DatabaseModel {
+  private isDatabaseModel(value: unknown): value is { users: unknown[]; accounts?: unknown } {
     if (typeof value !== 'object' || value === null) {
       return false;
     }
 
     const data = value as { users?: unknown };
     return Array.isArray(data.users);
+  }
+
+  private normalizeDatabase(value: unknown): DatabaseModel {
+    if (!this.isDatabaseModel(value)) {
+      throw new Error('В файле нет массива users');
+    }
+
+    const data = value as { users: DatabaseModel['users']; accounts?: unknown };
+    const accounts = Array.isArray(data.accounts)
+      ? (data.accounts as AccountRecord[])
+      : [...mockAccounts];
+
+    return {
+      users: data.users,
+      accounts: accounts.length > 0 ? accounts : [...mockAccounts],
+    };
+  }
+
+  private shouldMigrate(value: unknown): boolean {
+    if (!this.isDatabaseModel(value)) {
+      return false;
+    }
+
+    const data = value as { accounts?: unknown };
+    return !Array.isArray(data.accounts) || data.accounts.length === 0;
   }
 
   private getErrorCode(error: unknown): string | undefined {

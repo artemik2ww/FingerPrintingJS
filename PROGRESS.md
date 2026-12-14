@@ -27,6 +27,10 @@
 | P12. Frontend-тесты | [x] | 9 тестов: hash, payload, ОС, браузер, дата |
 | P13. Интеграционная проверка | [x] | API, CORS, dev-запуск, headless-проверка страниц |
 | P14. Документация | [x] | README корня, Angular, backend; AGENTS |
+| A1. Авторизация: модели и хранение | [x] | `accounts` в `db.json`, миграция старого файла, demo-аккаунт |
+| A2. Backend: AuthModule | [x] | `/auth/register`, `/auth/login`, валидация, 409/401 |
+| A3. Angular: login/register | [x] | Страницы, сессия в `sessionStorage`, guard, logout |
+| A4. Проверка и документация | [x] | Тесты, сборка, README/PROGRESS обновлены |
 
 ## Журнал
 
@@ -81,9 +85,9 @@
 
 ### P5. Backend-тесты — готово
 
-- [x] `users.service.spec.ts`: создание, повторный визит, неверный `visitorId`, поиск, удаление.
-- [x] `users.controller.spec.ts`: supertest для списка, создания/повтора, поиска/удаления, 400.
-- [x] `database.service.spec.ts`: автосоздание, сохранение, защита повреждённого JSON.
+- [x] `database.service.spec.ts`: создание, mock, сохранение, повреждённый JSON.
+- [x] `users.service.spec.ts`: создание, повторный визит, валидация, поиск, удаление.
+- [x] `users.controller.spec.ts`: API через supertest (200/400/404).
 - [x] `npm test` — 3 suite, 12 тестов, все прошли.
 
 Дальше: P6 — фундамент Angular.
@@ -102,81 +106,65 @@
 
 ### P7. Angular: общие сервисы — готово
 
-- [x] `fingerprint.service.ts`: сбор всех сигналов, Canvas/WebGL, `buildHashPayload`, SHA-256 `visitorId`, определение ОС и браузера.
-- [x] Мягкая деградация: недоступные сигналы возвращаются как `null`/`false`/`[]`, ошибки перехватываются.
-- [x] `date-pipe.ts`: класс `DatePipe`, селектор `date`, формат `dd.MM.yyyy HH:mm`.
-- [x] `http.service.ts`: все запросы к API через `environment.apiUrl`.
-- [x] `user.service.ts`: тонкая обёртка над `HTTPService`.
-- [x] `auth.guard.ts`: проверка `sessionStorage` и `?auth=1`, редирект без цикла.
+- [x] `fingerprint.service.ts`: сбор сигналов, канонический payload, SHA-256, Canvas/WebGL, определение ОС и браузера.
+- [x] `date-pipe.ts`: формат `dd.MM.yyyy HH:mm`, селектор `date`.
+- [x] `http.service.ts`: все HTTP-запросы через общий сервис и `environment.apiUrl`.
+- [x] `user.service.ts`: тонкая обёртка над HTTP.
+- [x] `auth.guard.ts`: проверка флага/`?auth=1`, редирект без цикла.
 - [x] `npm run build` в `Angular/` проходит.
 
 Дальше: P8 — UI-обёртки.
 
 ### P8. Angular: UI-обёртки — готово
 
-- [x] `button`: `main-button`, `title`, `type_button`, `type_css`, `disabled`, `action`.
-- [x] `main-input`: типизированный `FormControl<string>`, `title`, `type_input`, `placeholder`, `alert`.
-- [x] `main-textarea`: типизированный `FormControl<string>`, `title`, `placeholder`, `alert`.
-- [x] `radio-group`: `control`, `name`, `title`, `options`.
-- [x] `select`: `app-select`, `control`, `title`, `options`, `alert`.
-- [x] Стили в палитре референса, область нажатия ≥ 44 px.
+- [x] `button`, `main-input`, `main-textarea`, `radio-group`, `select` — по 3 файла.
+- [x] Общие стили контролов: рамка, фокус, disabled, минимальная высота 44 px.
 - [x] `npm run build` в `Angular/` проходит.
 
-Дальше: P9 — блоки `block-summary`, `block-signals`, `block-users`.
+Дальше: P9 — блоки.
 
 ### P9. Angular: блоки — готово
 
-- [x] `block-summary`: visitorId, время скана, статус, копирование, сообщение.
-- [x] `block-signals`: шесть групп сигналов, «недоступно», адаптивная сетка.
-- [x] `block-users`: загрузка через `UserService`, поиск, фильтр по ОС, сортировка, детали, копирование, удаление.
-- [x] Состояния загрузки, пустоты и ошибки; повторная загрузка.
+- [x] `block-summary`: visitorId, дата, статус, копирование.
+- [x] `block-signals`: группы сигналов, «недоступно», адаптивная сетка.
+- [x] `block-users`: загрузка, поиск, фильтр, сортировка, детали, копирование, удаление, состояния.
 - [x] `npm run build` в `Angular/` проходит.
 
-Дальше: P10 — страницы `scan`, `admin`, `error` и маршруты.
+Дальше: P10 — страницы и маршруты.
 
 ### P10. Angular: страницы и маршруты — готово
 
-- [x] `page/error`: 404, сообщение, кнопка «На главную».
-- [x] `page/scan`: первичный скан без сохранения, кнопка «Сканировать и сохранить», статусы.
-- [x] `page/admin`: форма пароля, `sessionStorage`, выход, `block-users` после входа.
-- [x] `app.routes.ts`: `''` → `scan`, `scan`, `admin` с `AuthGuard`, `**` → `error`.
-- [x] Lazy-загрузка страниц.
+- [x] `scan`: скан при открытии без сохранения, кнопка сохранения, повторный визит.
+- [x] `admin`: пароль, `sessionStorage`, guard, список после входа, выход.
+- [x] `error`: 404 и кнопка «На главную».
+- [x] `app.routes.ts`: lazy `scan/admin`, guard на `/admin`, `**` → `Error`.
 - [x] `npm run build` в `Angular/` проходит.
 
-Дальше: P11 — адаптивность и полировка.
+Дальше: P11 — адаптивность.
 
 ### P11. Адаптивность — готово
 
-- [x] Шапка складывается на узких экранах.
-- [x] Скан: две колонки на десктопе, одна ниже 980 px.
-- [x] Админка: таблица превращается в карточки ниже 1200 px, один столбец ниже 768 px.
-- [x] Фильтры складываются в один столбец.
-- [x] Длинные `visitorId` и `User-Agent` переносятся.
-- [x] Кнопки и поля не меньше 44 px.
-- [x] `npm run build` проходит.
+- [x] Сетка скана и сигналов складывается в одну колонку.
+- [x] Таблица админки превращается в карточки на узких экранах.
+- [x] Поля, кнопки и фильтры растягиваются; область нажатия не меньше 44 px.
+- [x] Длинный `visitorId`/User-Agent переносится.
+- [x] `npm run build` в `Angular/` проходит.
 
 Дальше: P12 — frontend-тесты.
 
 ### P12. Frontend-тесты — готово
 
-- [x] `fingerprint.service.spec.ts`: канонический payload, сортировка ключей, исключение пустых значений.
-- [x] `fingerprint.service.spec.ts`: 64 hex, стабильность хеша, изменение при другом сигнале.
-- [x] `fingerprint.service.spec.ts`: определение ОС и браузера.
-- [x] `date-pipe.spec.ts`: формат `dd.MM.yyyy HH:mm`, пустые и невалидные значения.
-- [x] `npm test -- --watch=false` — 2 файла, 9 тестов, все прошли.
+- [x] `fingerprint.service.spec.ts`: payload, стабильный SHA-256, изменение хеша, определение ОС/браузера.
+- [x] `date-pipe.spec.ts`: формат, пустые и невалидные значения.
+- [x] `npm test -- --watch=false` в `Angular/` — 2 файла, 9 тестов, все прошли.
 
 Дальше: P13 — интеграционная проверка.
 
 ### P13. Интеграционная проверка — готово
 
-- [x] `npm run dev` из корня: Angular `200`, backend `{ status: 'ok' }`.
-- [x] `GET /users` возвращает 5 mock-записей.
-- [x] `POST /users/scan`: создание (`created: true`, `visits: 1`).
-- [x] Повторный `POST`: `created: false`, `visits: 2`.
-- [x] `GET /users/:visitorId` находит запись.
-- [x] `DELETE /users/:id`: удаление, список возвращается к 5.
-- [x] CORS: `Access-Control-Allow-Origin: http://localhost:4200`.
-- [x] Headless Edge: `/scan` рендерит заголовок, `visitorId`, сигналы; `/admin` рендерит форму пароля.
+- [x] `npm run dev` из корня поднимает Angular и backend.
+- [x] API: `GET /`, `GET /users`, `POST /users/scan`, повторный визит, `DELETE /users/:id`, CORS.
+- [x] Headless Edge: `/scan` показывает сигналы и `visitorId`, `/admin` показывает форму пароля.
 - [x] `npm run build` из корня проходит.
 - [x] `npm test` из корня: 9 frontend + 12 backend, все прошли.
 - [x] `npm --prefix backend run lint` и оба `format:check` проходят.
@@ -194,3 +182,46 @@
 
 Дальше: проект готов; поддержка — по `SPEC.md` и `PROGRESS.md`.
 
+### A1. Авторизация: модели и хранение — готово
+
+- [x] В `backend/src/shared/database/models.ts` добавлен `AccountRecord` и поле `accounts` в `DatabaseModel`.
+- [x] В `backend/src/users/dto/mock.ts` добавлен demo-аккаунт (`demo@example.com` / `demo123`).
+- [x] `DatabaseService` автоматически дополняет старый `db.json` без `accounts` (данные `users` сохраняются).
+- [x] Пароли хранятся открытым текстом — осознанное ограничение локального демо.
+- [x] Обновлён `database.service.spec.ts`: проверка `accounts` и миграции старого файла.
+
+Дальше: A2 — backend AuthModule.
+
+### A2. Backend: AuthModule — готово
+
+- [x] Добавлен `AuthModule` (`controller/service/module/dto`).
+- [x] `POST /auth/register`: проверка полей, email без учёта регистра, пароль >= 6, совпадение паролей, 409 при дубликате, автовход после регистрации.
+- [x] `POST /auth/login`: проверка email/пароля, 401 при неверных данных.
+- [x] API не возвращает пароль.
+- [x] `AuthModule` подключён в `AppModule`.
+- [x] Добавлен `auth.controller.spec.ts`: регистрация, дубликат, вход, неверный пароль, миграция старого `db.json`.
+- [x] `npm test` в `backend/` — 4 suite, 17 тестов, все прошли.
+
+Дальше: A3 — страницы login/register в Angular.
+
+### A3. Angular: login/register — готово
+
+- [x] Добавлены страницы `login` и `register` (по 3 файла, центрированная карточка, ссылки между формами).
+- [x] Добавлен `AuthService`: запросы login/register, `sessionStorage.authUser`, `logout`, проверка авторизации.
+- [x] `AuthGuard` переведён на проверку сессии и редирект на `/auth/login`.
+- [x] `/admin` показывает «Вы вошли как ...» и кнопку «Выйти».
+- [x] Если пользователь уже вошёл, `/auth/login` и `/auth/register` ведут в `/admin`.
+- [x] Добавлен маршрут `/error`; `**` оставлен на тот же компонент 404.
+- [x] Старый `adminPassword` убран из environment.
+- [x] `npm run build` в `Angular/` проходит.
+
+Дальше: A4 — финальная проверка и документация.
+
+### A4. Проверка и документация — готово
+
+- [x] `npm run build` из корня проходит (Angular + backend).
+- [x] `npm test` из корня проходит: 9 frontend + 17 backend.
+- [x] README обновлён под auth-сценарий, demo-аккаунт и маршруты `/auth/login`, `/auth/register`, `/error`.
+- [x] PROGRESS обновлён.
+
+Дальше: ручная проверка в браузере (регистрация, вход, выход, guard, /error, 360/768/1280 px).

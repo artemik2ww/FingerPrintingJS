@@ -1,0 +1,44 @@
+<section class="page auth-page">
+  <div class="card auth-card">
+    <div>
+      <h1 class="page-title">Вход</h1>
+      <p class="page-subtitle">Войдите, чтобы открыть админку с сохранёнными отпечатками.</p>
+    </div>
+
+    <form class="auth-form" (submit)="onSubmit($event)">
+      <main-input
+        title="Email"
+        type_input="email"
+        placeholder="demo@example.com"
+        [control]="emailControl"
+      />
+
+      <main-input
+        title="Пароль"
+        type_input="password"
+        placeholder="Введите пароль"
+        [control]="passwordControl"
+      />
+
+      @if (error()) {
+        <p class="error-text auth-error">{{ error() }}</p>
+      }
+
+      <main-button
+        [title]="isLoading() ? 'Входим...' : 'Войти'"
+        type_button="submit"
+        [disabled]="isLoading()"
+      />
+    </form>
+
+    <p class="auth-hint muted">
+      Демо-аккаунт: <span class="auth-demo">demo@example.com</span> /
+      <span class="auth-demo">demo123</span>
+    </p>
+
+    <p class="auth-link muted">
+      Нет аккаунта?
+      <a routerLink="/auth/register">Зарегистрироваться</a>
+    </p>
+  </div>
+</section>

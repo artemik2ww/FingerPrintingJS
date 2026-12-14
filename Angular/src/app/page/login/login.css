@@ -1,0 +1,50 @@
+.auth-page {
+  display: flex;
+  justify-content: center;
+  padding-top: 32px;
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.auth-card .page-title {
+  margin-bottom: 8px;
+}
+
+.auth-card .page-subtitle {
+  margin: 0;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.auth-error {
+  margin: 0;
+  font-size: 14px;
+}
+
+.auth-hint,
+.auth-link {
+  margin: 0;
+  font-size: 14px;
+}
+
+.auth-demo {
+  font-weight: 600;
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .auth-page {
+    padding-top: 0;
+  }
+}

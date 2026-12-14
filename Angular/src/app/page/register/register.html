@@ -1,0 +1,48 @@
+<section class="page auth-page">
+  <div class="card auth-card">
+    <div>
+      <h1 class="page-title">Регистрация</h1>
+      <p class="page-subtitle">Создайте аккаунт, чтобы входить в админку.</p>
+    </div>
+
+    <form class="auth-form" (submit)="onSubmit($event)">
+      <main-input title="Имя" type_input="text" placeholder="Ваше имя" [control]="nameControl" />
+
+      <main-input
+        title="Email"
+        type_input="email"
+        placeholder="you@example.com"
+        [control]="emailControl"
+      />
+
+      <main-input
+        title="Пароль"
+        type_input="password"
+        placeholder="Не короче 6 символов"
+        [control]="passwordControl"
+      />
+
+      <main-input
+        title="Повторите пароль"
+        type_input="password"
+        placeholder="Повторите пароль"
+        [control]="confirmPasswordControl"
+      />
+
+      @if (error()) {
+        <p class="error-text auth-error">{{ error() }}</p>
+      }
+
+      <main-button
+        [title]="isLoading() ? 'Создаём аккаунт...' : 'Зарегистрироваться'"
+        type_button="submit"
+        [disabled]="isLoading()"
+      />
+    </form>
+
+    <p class="auth-link muted">
+      Уже есть аккаунт?
+      <a routerLink="/auth/login">Войти</a>
+    </p>
+  </div>
+</section>

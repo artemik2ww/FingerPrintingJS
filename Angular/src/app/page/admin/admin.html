@@ -1,40 +1,15 @@
 <section class="page admin-page">
-  @if (!isAuthorized()) {
-    <div class="card auth-card">
-      <div>
-        <h1 class="page-title">Админка</h1>
-        <p class="page-subtitle">Введите пароль, чтобы посмотреть сохранённые отпечатки.</p>
-      </div>
-
-      <form class="auth-form" (submit)="onSubmit($event)">
-        <main-input
-          title="Пароль"
-          type_input="password"
-          placeholder="Пароль"
-          [control]="passwordControl"
-        />
-
-        @if (error()) {
-          <p class="auth-error error-text">{{ error() }}</p>
-        }
-
-        <main-button title="Войти" type_button="submit" />
-      </form>
-
-      <p class="auth-hint muted">
-        Это локальный режим: пароль хранится в клиентском коде и не является настоящей защитой.
-      </p>
-    </div>
-  } @else {
-    <div class="admin-header">
-      <div>
-        <h1 class="page-title">Админка</h1>
-        <p class="page-subtitle">Все сохранённые отпечатки, поиск, фильтр и удаление.</p>
-      </div>
-
-      <main-button title="Выйти" [action]="logout" />
+  <div class="admin-header">
+    <div>
+      <h1 class="page-title">Админка</h1>
+      <p class="page-subtitle">Все сохранённые отпечатки, поиск, фильтр и удаление.</p>
+      @if (user()) {
+        <p class="admin-user muted">Вы вошли как {{ user()?.name }}</p>
+      }
     </div>
 
-    <app-block-users />
-  }
+    <main-button title="Выйти" [action]="logout" />
+  </div>
+
+  <app-block-users />
 </section>

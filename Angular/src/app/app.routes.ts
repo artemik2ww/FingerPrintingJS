@@ -19,6 +19,18 @@ export const routes: Routes = [
     loadComponent: () => import('./page/admin/admin').then((module) => module.Admin),
   },
   {
+    path: 'auth/login',
+    loadComponent: () => import('./page/login/login').then((module) => module.Login),
+  },
+  {
+    path: 'auth/register',
+    loadComponent: () => import('./page/register/register').then((module) => module.Register),
+  },
+  {
+    path: 'error',
+    component: Error,
+  },
+  {
     path: '**',
     component: Error,
   },

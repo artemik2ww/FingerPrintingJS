@@ -1,18 +1,14 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from './auth.service';
 
-export const AuthGuard: CanActivateFn = (route) => {
+export const AuthGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (sessionStorage.getItem('adminAccess') === 'true') {
+  if (authService.isAuthenticated()) {
     return true;
   }
 
-  if (route.queryParamMap.get('auth') === '1') {
-    return true;
-  }
-
-  return router.createUrlTree(['/admin'], {
-    queryParams: { auth: '1' },
-  });
+  return router.createUrlTree(['/auth/login']);
 };
